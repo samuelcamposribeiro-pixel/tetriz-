@@ -1,48 +1,79 @@
-<!doctype html>
-<html lang="pt-BR" data-theme="light">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <title>Modelo de Jogo — Jogos VR</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="app">
-      <header class="top">
-        <div>
-          <span class="kicker">Modelo</span>
-          <h1 id="title">Clique no Alvo</h1>
-          <p class="subtitle">Troque este jogo pelo seu. O contrato já está pronto.</p>
-        </div>
-        <button id="restart" class="btn" type="button">Reiniciar</button>
-      </header>
-
-      <main>
-        <div class="hud">
-          <span class="pill">Alvos: <strong id="score">0</strong>/<span id="total">10</span></span>
-          <span class="pill">Tempo: <strong id="timer">0,0s</strong></span>
-        </div>
-
-        <div id="board" class="board" aria-label="Área do jogo">
-          <p id="start-hint" class="start-hint">Clique no alvo para começar</p>
-        </div>
-      </main>
-
-      <footer class="bottom">
-        <p>Este é o arquivo <code>game.js</code>. Leia os comentários e adapte.</p>
-      </footer>
-    </div>
-
-    <div id="result" class="overlay" hidden>
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
-        <div class="modal-icon" aria-hidden="true">🎯</div>
-        <h2 id="result-title">Muito bem!</h2>
-        <p id="result-text">Você concluiu o jogo.</p>
-        <button id="play-again" class="btn btn-primary full" type="button">Jogar de novo</button>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tetriz - Foco na Cidade</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container-principal">
+    <!-- Cabeçalho com o título, tempo e recorde -->
+    <header class="cabecalho">
+      <div class="titulo-area">
+        <h1>Tetriz</h1>
+        <span id="indicador-fase" class="etiqueta-fase">Fase 1/6</span>
       </div>
-    </div>
 
-    <script src="game.js"></script>
-  </body>
+      <div class="placar-area">
+        <div class="caixa-info">
+          <span class="rotulo">Tempo</span>
+          <strong id="tempo-atual">00:00</strong>
+        </div>
+        <div class="caixa-info">
+          <span class="rotulo">Recorde</span>
+          <strong id="tempo-recorde">00:00</strong>
+        </div>
+        <button id="btn-tema" class="btn-icone" aria-label="Alternar tema claro ou escuro" title="Mudar tema">
+          🌓
+        </button>
+      </div>
+    </header>
+
+    <!-- Área central do jogo com o prédio (tabuleiro) e o painel lateral -->
+    <section class="area-jogo">
+      <div class="moldura-predio">
+        <canvas id="tela-jogo" width="240" height="440" aria-label="Tabuleiro do jogo Tetriz"></canvas>
+        
+        <!-- Tela inicial ou de fim de jogo sobreposta ao tabuleiro -->
+        <div id="tela-sobreposta" class="sobreposicao">
+          <h2 id="titulo-sobreposicao">Pronto para focar?</h2>
+          <p id="texto-sobreposicao">
+            Encaixe os blocos antes que a pilha chegue ao topo do prédio. Cada linha completa dá uma dica de atenção!
+          </p>
+          <button id="btn-iniciar" class="btn-principal">Começar</button>
+        </div>
+      </div>
+
+      <!-- Painel lateral com a próxima peça, o hábito atual e a dica educativa -->
+      <aside class="painel-lateral">
+        <div class="cartao-info">
+          <span class="rotulo">Bloco atual</span>
+          <strong id="nome-bloco-atual" class="destaque-habito">Modo Avião</strong>
+          <small id="tipo-bloco-atual" class="tag-habito positivo">Ajuda no foco</small>
+        </div>
+
+        <div class="cartao-info">
+          <span class="rotulo">Próximo bloco</span>
+          <canvas id="tela-proximo" width="96" height="72" aria-label="Próxima peça"></canvas>
+        </div>
+
+        <div class="cartao-dica" aria-live="polite">
+          <span class="rotulo">Dica de Atenção</span>
+          <p id="texto-dica">Complete uma linha para desbloquear uma dica rápida sobre foco digital!</p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Controles grandes para celular e computador -->
+    <footer class="controles" aria-label="Controles do jogo">
+      <button id="btn-esquerda" class="btn-controle" aria-label="Mover para a esquerda">⬅️</button>
+      <button id="btn-girar" class="btn-controle" aria-label="Girar peça">🔄</button>
+      <button id="btn-descer" class="btn-controle" aria-label="Descer mais rápido">⬇️</button>
+      <button id="btn-direita" class="btn-controle" aria-label="Mover para a direita">➡️</button>
+    </footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
 </html>
