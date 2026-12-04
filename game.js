@@ -6,6 +6,7 @@ const contextoProximo = telaProximo.getContext("2d");
 
 const elementoTempo = document.getElementById("tempo-atual");
 const elementoRecorde = document.getElementById("tempo-recorde");
+const elementoRecordeCentro = document.getElementById("recorde-centro");
 const elementoFase = document.getElementById("indicador-fase");
 const elementoNomeBloco = document.getElementById("nome-bloco-atual");
 const elementoTipoBloco = document.getElementById("tipo-bloco-atual");
@@ -20,7 +21,7 @@ const btnTema = document.getElementById("btn-tema");
 // Configurações do prédio (tabuleiro): 10 colunas de largura por 20 linhas de altura
 const COLUNAS = 10;
 const LINHAS = 20;
-const TAMANHO_BLOCO = 22; // 22px * 10 = 220px (com borda interna fica 240x440)
+const TAMANHO_BLOCO = 22;
 const OFFSET_X = 10;
 const TEMPO_MAXIMO_MS = 180000; // 3 minutos (6 fases de 30 segundos)
 
@@ -116,13 +117,21 @@ let tempoInicio = 0;
 let tempoDecorridoMs = 0;
 let recordeMs = Number(localStorage.getItem("tetriz_recorde_ms")) || 0;
 let ultimaQueda = 0;
-let intervaloQueda = 850; // Velocidade inicial em milissegundos
+let intervaloQueda = 850;
 let faseAtual = 1;
 let linhasCompletas = 0;
 let idAnimacao = null;
 
-// Atualiza o recorde salvo na tela logo ao abrir
-elementoRecorde.textContent = formatarTempo(recordeMs);
+// Atualiza o recorde salvo no topo e na tela inicial dentro do prédio
+function atualizarExibicaoRecorde() {
+  const textoRecorde = formatarTempo(recordeMs);
+  elementoRecorde.textContent = textoRecorde;
+  if (elementoRecordeCentro) {
+    elementoRecordeCentro.textContent = textoRecorde;
+  }
+}
+
+atualizarExibicaoRecorde();
 
 // Cria uma matriz vazia representando os andares do prédio
 function criarTabuleiroVazio() {
@@ -136,7 +145,6 @@ function criarTabuleiroVazio() {
 // Escolhe uma peça aleatória da nossa lista de hábitos
 function sortearPeca() {
   const modelo = TIPOS_DE_PECAS[Math.floor(Math.random() * TIPOS_DE_PECAS.length)];
-  // Fazemos uma cópia da matriz para poder girar sem estragar o modelo original
   const copiaMatriz = modelo.matriz.map(linha => [...linha]);
   return {
     nome: modelo.nome,
@@ -193,7 +201,6 @@ function girarPeca() {
     rotacionada.push(novaLinha);
   }
 
-  // Só aplica o giro se não bater na parede ou em outro bloco
   if (!houveColisao(pecaAtual, 0, 0, rotacionada)) {
     pecaAtual.matriz = rotacionada;
     desenharTudo();
@@ -211,7 +218,6 @@ function moverPeca(dx, dy) {
     return true;
   }
 
-  // Se tentou descer e bateu, significa que a peça pousou
   if (dy > 0) {
     fixarPecaNoPredio();
   }
@@ -246,7 +252,7 @@ function verificarLinhasCompletas() {
       tabuleiro.splice(l, 1);
       tabuleiro.unshift(new Array(COLUNAS).fill(null));
       linhasApagadasAgora++;
-      l++; // Reavalia a mesma linha após descer as de cima
+      l++;
     }
   }
 
@@ -262,14 +268,12 @@ function prepararProximaPeca() {
   pecaAtual = proximaPeca || sortearPeca();
   proximaPeca = sortearPeca();
 
-  // Atualiza os textos do painel lateral
   elementoNomeBloco.textContent = pecaAtual.nome;
   elementoTipoBloco.textContent = pecaAtual.rotuloTipo;
   elementoTipoBloco.className = `tag-habito ${pecaAtual.tipo}`;
 
   desenharProximaPeca();
 
-  // Se a nova peça já nasce batendo em outra, a pilha chegou no topo do prédio!
   if (houveColisao(pecaAtual, 0, 0)) {
     encerrarJogo(false);
   }
@@ -280,7 +284,6 @@ function desenharQuadrado(ctx, x, y, tamanho, cor) {
   ctx.fillStyle = cor;
   ctx.fillRect(x + 1, y + 1, tamanho - 2, tamanho - 2);
 
-  // Detalhe interno que lembra uma janela de prédio
   ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
   ctx.fillRect(x + 4, y + 4, tamanho - 8, tamanho - 8);
 }
@@ -289,7 +292,6 @@ function desenharQuadrado(ctx, x, y, tamanho, cor) {
 function desenharTudo() {
   contexto.clearRect(0, 0, telaJogo.width, telaJogo.height);
 
-  // Linhas suaves da grade do prédio
   contexto.strokeStyle = "rgba(255, 255, 255, 0.07)";
   contexto.lineWidth = 1;
   for (let c = 0; c <= COLUNAS; c++) {
@@ -305,7 +307,6 @@ function desenharTudo() {
     contexto.stroke();
   }
 
-  // Blocos já encaixados no prédio
   for (let l = 0; l < LINHAS; l++) {
     for (let c = 0; c < COLUNAS; c++) {
       if (tabuleiro[l][c]) {
@@ -320,7 +321,6 @@ function desenharTudo() {
     }
   }
 
-  // Peça atual em movimento
   if (pecaAtual) {
     for (let l = 0; l < pecaAtual.matriz.length; l++) {
       for (let c = 0; c < pecaAtual.matriz[l].length; c++) {
@@ -371,16 +371,13 @@ function cicloDoJogo(agora) {
   tempoDecorridoMs = agora - tempoInicio;
   elementoTempo.textContent = formatarTempo(tempoDecorridoMs);
 
-  // Calcula a fase atual (1 a 6, mudando a cada 30 segundos)
   const novaFase = Math.min(6, Math.floor(tempoDecorridoMs / 30000) + 1);
   if (novaFase !== faseAtual) {
     faseAtual = novaFase;
     elementoFase.textContent = `Fase ${faseAtual}/6`;
-    // Aumenta a velocidade aos poucos a cada nova fase
     intervaloQueda = Math.max(260, 850 - (faseAtual - 1) * 110);
   }
 
-  // Verifica se o jogador sobreviveu aos 3 minutos máximos
   if (tempoDecorridoMs >= TEMPO_MAXIMO_MS) {
     tempoDecorridoMs = TEMPO_MAXIMO_MS;
     elementoTempo.textContent = formatarTempo(tempoDecorridoMs);
@@ -388,7 +385,6 @@ function cicloDoJogo(agora) {
     return;
   }
 
-  // Faz a peça descer automaticamente no ritmo da fase atual
   if (agora - ultimaQueda >= intervaloQueda) {
     moverPeca(0, 1);
     ultimaQueda = agora;
@@ -397,7 +393,7 @@ function cicloDoJogo(agora) {
   idAnimacao = requestAnimationFrame(cicloDoJogo);
 }
 
-// Inicia uma nova partida do zero
+// Inicia uma nova partida diretamente dentro do prédio principal
 function iniciarJogo() {
   tabuleiro = criarTabuleiroVazio();
   linhasCompletas = 0;
@@ -430,25 +426,24 @@ function encerrarJogo(completouTempoMaximo) {
   if (tempoDecorridoMs > recordeMs) {
     recordeMs = tempoDecorridoMs;
     localStorage.setItem("tetriz_recorde_ms", String(Math.floor(recordeMs)));
-    elementoRecorde.textContent = formatarTempo(recordeMs);
+    atualizarExibicaoRecorde();
     bateuRecorde = true;
   }
 
   const tempoFormatado = formatarTempo(tempoDecorridoMs);
 
   if (completouTempoMaximo) {
-    tituloSobreposicao.textContent = "Foco Máximo Alcançado!";
-    textoSobreposicao.textContent = `Incrível! Você manteve a atenção pelos ${tempoFormatado} completos e não deixou as distrações chegarem ao topo!`;
+    tituloSobreposicao.textContent = "FOCO MÁXIMO!";
+    textoSobreposicao.textContent = `Você segurou a atenção pelos ${tempoFormatado} completos!`;
   } else {
-    tituloSobreposicao.textContent = bateuRecorde ? "Novo Recorde de Tempo!" : "Chegou ao Topo!";
-    textoSobreposicao.textContent = `Você manteve o foco por ${tempoFormatado} (Fase ${faseAtual}/6). ${bateuRecorde ? "Esse é o seu melhor tempo até agora!" : "Tente bater seu recorde de " + formatarTempo(recordeMs) + "!"}`;
+    tituloSobreposicao.textContent = bateuRecorde ? "NOVO RECORDE!" : "FIM DE JOGO";
+    textoSobreposicao.textContent = `Você durou ${tempoFormatado} (Fase ${faseAtual}/6).`;
   }
 
-  btnIniciar.textContent = "Jogar Novamente";
+  btnIniciar.textContent = "JOGAR DE NOVO";
   telaSobreposta.classList.remove("oculto");
   notificarAlturaPortal();
 
-  // Envia o resultado final para o portal da escola
   const pontosSegundos = Math.floor(tempoDecorridoMs / 1000);
   const maximoSegundos = Math.floor(TEMPO_MAXIMO_MS / 1000);
   window.parent.postMessage(
@@ -482,17 +477,17 @@ document.addEventListener("keydown", (evento) => {
   }
 });
 
-// Controles pelos botões na tela (celular e mouse)
+// Controles pelos botões na tela
 document.getElementById("btn-esquerda").addEventListener("click", () => moverPeca(-1, 0));
 document.getElementById("btn-direita").addEventListener("click", () => moverPeca(1, 0));
 document.getElementById("btn-descer").addEventListener("click", () => moverPeca(0, 1));
 document.getElementById("btn-girar").addEventListener("click", () => girarPeca());
 btnIniciar.addEventListener("click", iniciarJogo);
 
-// Alternância de tema claro e escuro
+// Alternância de tema (escuro noturno é o padrão)
 function aplicarTema(tema) {
-  if (tema === "dark") {
-    document.documentElement.setAttribute("data-tema", "dark");
+  if (tema === "light") {
+    document.documentElement.setAttribute("data-tema", "light");
   } else {
     document.documentElement.removeAttribute("data-tema");
   }
@@ -500,7 +495,7 @@ function aplicarTema(tema) {
 
 btnTema.addEventListener("click", () => {
   const atual = document.documentElement.getAttribute("data-tema");
-  aplicarTema(atual === "dark" ? "light" : "dark");
+  aplicarTema(atual === "light" ? "dark" : "light");
 });
 
 // =========================================================================
@@ -512,7 +507,6 @@ function notificarAlturaPortal() {
   window.parent.postMessage({ type: "vrgame:resize", height: altura }, "*");
 }
 
-// Escuta comandos vindos do portal (mudança de tema ou tela cheia)
 window.addEventListener("message", (evento) => {
   const dados = evento.data;
   if (!dados || typeof dados !== "object") return;
@@ -526,10 +520,8 @@ window.addEventListener("message", (evento) => {
   }
 });
 
-// Avisa ao portal quando o tamanho da janela muda
 window.addEventListener("resize", notificarAlturaPortal);
 
-// Avisa ao portal que o jogo carregou e está pronto
 window.addEventListener("load", () => {
   desenharTudo();
   window.parent.postMessage({ type: "vrgame:ready" }, "*");
