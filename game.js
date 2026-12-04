@@ -7,7 +7,6 @@ const contextoProximo = telaProximo.getContext("2d");
 const elementoTempo = document.getElementById("tempo-atual");
 const elementoRecorde = document.getElementById("tempo-recorde");
 const elementoRecordeCentro = document.getElementById("recorde-centro");
-const caixaRecordeInicial = document.getElementById("caixa-recorde-inicial");
 const elementoFase = document.getElementById("indicador-fase");
 const elementoNomeBloco = document.getElementById("nome-bloco-atual");
 const elementoTipoBloco = document.getElementById("tipo-bloco-atual");
@@ -17,7 +16,6 @@ const telaSobreposta = document.getElementById("tela-sobreposta");
 const tituloSobreposicao = document.getElementById("titulo-sobreposicao");
 const textoSobreposicao = document.getElementById("texto-sobreposicao");
 const btnIniciar = document.getElementById("btn-iniciar");
-const btnPausar = document.getElementById("btn-pausar");
 const btnTema = document.getElementById("btn-tema");
 
 // Configurações do prédio (tabuleiro): 10 colunas de largura por 20 linhas de altura
@@ -115,7 +113,6 @@ let tabuleiro = [];
 let pecaAtual = null;
 let proximaPeca = null;
 let jogoRodando = false;
-let jogoPausado = false;
 let tempoInicio = 0;
 let tempoDecorridoMs = 0;
 let recordeMs = Number(localStorage.getItem("tetriz_recorde_ms")) || 0;
@@ -190,7 +187,7 @@ function houveColisao(peca, deslocamentoX = 0, deslocamentoY = 0, matrizTeste = 
 
 // Gira a peça 90 graus no sentido horário
 function girarPeca() {
-  if (!jogoRodando || jogoPausado || !pecaAtual) return;
+  if (!jogoRodando || !pecaAtual) return;
 
   const linhas = pecaAtual.matriz.length;
   const colunas = pecaAtual.matriz[0].length;
@@ -212,7 +209,7 @@ function girarPeca() {
 
 // Move a peça para esquerda, direita ou para baixo
 function moverPeca(dx, dy) {
-  if (!jogoRodando || jogoPausado || !pecaAtual) return false;
+  if (!jogoRodando || !pecaAtual) return false;
 
   if (!houveColisao(pecaAtual, dx, dy)) {
     pecaAtual.x += dx;
@@ -369,7 +366,7 @@ function desenharProximaPeca() {
 
 // Loop principal que roda continuamente enquanto o jogador está focado
 function cicloDoJogo(agora) {
-  if (!jogoRodando || jogoPausado) return;
+  if (!jogoRodando) return;
 
   tempoDecorridoMs = agora - tempoInicio;
   elementoTempo.textContent = formatarTempo(tempoDecorridoMs);
@@ -396,40 +393,8 @@ function cicloDoJogo(agora) {
   idAnimacao = requestAnimationFrame(cicloDoJogo);
 }
 
-// Pausa ou retoma a partida atual sem perder o tempo
-function alternarPausa() {
-  if (!jogoRodando) return;
-
-  if (!jogoPausado) {
-    jogoPausado = true;
-    if (idAnimacao) cancelAnimationFrame(idAnimacao);
-
-    btnPausar.textContent = "▶️";
-    tituloSobreposicao.textContent = "PAUSADO";
-    textoSobreposicao.textContent = "Respire fundo e clique em continuar quando estiver pronto.";
-    btnIniciar.textContent = "CONTINUAR";
-    caixaRecordeInicial.style.display = "none";
-    telaSobreposta.classList.remove("oculto");
-  } else {
-    jogoPausado = false;
-    btnPausar.textContent = "⏸️";
-    telaSobreposta.classList.add("oculto");
-
-    // Ajusta o relógio para descontar o tempo que ficou pausado
-    const agora = performance.now();
-    tempoInicio = agora - tempoDecorridoMs;
-    ultimaQueda = agora;
-    idAnimacao = requestAnimationFrame(cicloDoJogo);
-  }
-}
-
 // Inicia uma nova partida diretamente dentro do prédio principal
 function iniciarJogo() {
-  if (jogoPausado) {
-    alternarPausa();
-    return;
-  }
-
   tabuleiro = criarTabuleiroVazio();
   linhasCompletas = 0;
   faseAtual = 1;
@@ -441,11 +406,7 @@ function iniciarJogo() {
   prepararProximaPeca();
 
   telaSobreposta.classList.add("oculto");
-  caixaRecordeInicial.style.display = "flex";
   jogoRodando = true;
-  jogoPausado = false;
-  btnPausar.disabled = false;
-  btnPausar.textContent = "⏸️";
 
   tempoInicio = performance.now();
   ultimaQueda = tempoInicio;
@@ -458,9 +419,6 @@ function iniciarJogo() {
 // Finaliza a partida, salva o recorde se for maior e avisa o portal
 function encerrarJogo(completouTempoMaximo) {
   jogoRodando = false;
-  jogoPausado = false;
-  btnPausar.disabled = true;
-  btnPausar.textContent = "⏸️";
 
   if (idAnimacao) {
     cancelAnimationFrame(idAnimacao);
@@ -485,7 +443,6 @@ function encerrarJogo(completouTempoMaximo) {
   }
 
   btnIniciar.textContent = "JOGAR DE NOVO";
-  caixaRecordeInicial.style.display = "flex";
   telaSobreposta.classList.remove("oculto");
   notificarAlturaPortal();
 
@@ -505,15 +462,7 @@ function encerrarJogo(completouTempoMaximo) {
 
 // Controles pelo teclado do computador
 document.addEventListener("keydown", (evento) => {
-  if (evento.key === "p" || evento.key === "P" || evento.key === "Escape") {
-    if (jogoRodando) {
-      evento.preventDefault();
-      alternarPausa();
-    }
-    return;
-  }
-
-  if (!jogoRodando || jogoPausado) return;
+  if (!jogoRodando) return;
 
   if (evento.key === "ArrowLeft" || evento.key === "a" || evento.key === "A") {
     evento.preventDefault();
@@ -536,7 +485,6 @@ document.getElementById("btn-direita").addEventListener("click", () => moverPeca
 document.getElementById("btn-descer").addEventListener("click", () => moverPeca(0, 1));
 document.getElementById("btn-girar").addEventListener("click", () => girarPeca());
 btnIniciar.addEventListener("click", iniciarJogo);
-btnPausar.addEventListener("click", alternarPausa);
 
 // Alternância de tema (escuro noturno é o padrão)
 function aplicarTema(tema) {
