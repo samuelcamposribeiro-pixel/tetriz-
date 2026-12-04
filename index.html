@@ -7,8 +7,18 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Cenário de fundo com prédios decorativos ao redor -->
+  <div class="cenario-cidade" aria-hidden="true">
+    <div class="predio-decorativo p1"></div>
+    <div class="predio-decorativo p2"></div>
+    <div class="predio-decorativo p3"></div>
+    <div class="predio-decorativo p4"></div>
+    <div class="predio-decorativo p5"></div>
+    <div class="predio-decorativo p6"></div>
+  </div>
+
   <main class="container-principal">
-    <!-- Cabeçalho com o título, tempo e recorde -->
+    <!-- Barra superior discreta durante a partida -->
     <header class="cabecalho">
       <div class="titulo-area">
         <h1>Tetriz</h1>
@@ -30,18 +40,31 @@
       </div>
     </header>
 
-    <!-- Área central do jogo com o prédio (tabuleiro) e o painel lateral -->
+    <!-- Área central com o prédio gigante (tabuleiro) e as informações ao lado -->
     <section class="area-jogo">
-      <div class="moldura-predio">
-        <canvas id="tela-jogo" width="240" height="440" aria-label="Tabuleiro do jogo Tetriz"></canvas>
+      <!-- O Prédio Principal onde o jogo acontece -->
+      <div class="predio-principal">
+        <div class="telhado-predio">
+          <div class="antena"></div>
+        </div>
         
-        <!-- Tela inicial ou de fim de jogo sobreposta ao tabuleiro -->
-        <div id="tela-sobreposta" class="sobreposicao">
-          <h2 id="titulo-sobreposicao">Pronto para focar?</h2>
-          <p id="texto-sobreposicao">
-            Encaixe os blocos antes que a pilha chegue ao topo do prédio. Cada linha completa dá uma dica de atenção!
-          </p>
-          <button id="btn-iniciar" class="btn-principal">Começar</button>
+        <div class="moldura-predio">
+          <canvas id="tela-jogo" width="240" height="440" aria-label="Tabuleiro do jogo Tetriz"></canvas>
+          
+          <!-- Tela inicial dentro do prédio principal -->
+          <div id="tela-sobreposta" class="sobreposicao">
+            <h2 id="titulo-sobreposicao">TETRIZ</h2>
+            <p id="texto-sobreposicao" class="subtitulo-inicio">
+              Mantenha o foco e não deixe os blocos chegarem no topo do prédio!
+            </p>
+            
+            <button id="btn-iniciar" class="btn-jogar-centro">JOGAR</button>
+            
+            <div class="caixa-recorde-inicial">
+              <span class="rotulo-recorde">SEU RECORDE</span>
+              <strong id="recorde-centro" class="valor-recorde">00:00</strong>
+            </div>
+          </div>
         </div>
       </div>
 

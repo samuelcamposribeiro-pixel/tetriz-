@@ -1,259 +1,415 @@
+/* Tema escuro noturno (padrão com fundo preto e cidade iluminada) */
 :root {
-  --bg: #f1f5f9;
-  --panel: #ffffff;
-  --panel-2: #f8fafc;
-  --ink: #0f172a;
-  --muted: #64748b;
-  --line: #e2e8f0;
-  --brand: #2563eb;
-  --brand-ink: #ffffff;
-  --accent: #f59e0b;
-  --correct: #16a34a;
-  --shadow: 0 10px 30px rgb(15 23 42 / 0.08);
+  --cor-fundo: #05070c;
+  --cor-predio-decorativo: #0e131f;
+  --cor-predio-borda-dec: #1e293b;
+  --cor-predio-principal: #0b0f19;
+  --cor-predio-borda: #38bdf8;
+  --cor-cartao: rgba(15, 23, 42, 0.92);
+  --cor-texto: #f8fafc;
+  --cor-texto-suave: #94a3b8;
+  --cor-destaque: #38bdf8;
+  --cor-positivo: #86efac;
+  --cor-positivo-fundo: #14532d;
+  --cor-distracao: #fca5a5;
+  --cor-distracao-fundo: #7f1d1d;
+  --sombra-neon: 0 0 25px rgba(56, 189, 248, 0.25);
 }
 
-[data-theme="dark"] {
-  --bg: #0b1120;
-  --panel: #111827;
-  --panel-2: #0f172a;
-  --ink: #f8fafc;
-  --muted: #94a3b8;
-  --line: #1f2937;
-  --brand: #3b82f6;
-  --brand-ink: #ffffff;
-  --accent: #fbbf24;
-  --correct: #22c55e;
-  --shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+/* Tema claro opcional caso o portal ou o jogador clique no botão de tema */
+[data-tema="light"] {
+  --cor-fundo: #cbd5e1;
+  --cor-predio-decorativo: #94a3b8;
+  --cor-predio-borda-dec: #64748b;
+  --cor-predio-principal: #1e293b;
+  --cor-predio-borda: #0284c7;
+  --cor-cartao: rgba(255, 255, 255, 0.95);
+  --cor-texto: #0f172a;
+  --cor-texto-suave: #475569;
+  --cor-destaque: #0284c7;
+  --cor-positivo: #15803d;
+  --cor-positivo-fundo: #dcfce7;
+  --cor-distracao: #b91c1c;
+  --cor-distracao-fundo: #fee2e2;
+  --sombra-neon: 0 10px 25px rgba(15, 23, 42, 0.2);
 }
 
 * {
   box-sizing: border-box;
-}
-
-html,
-body {
   margin: 0;
+  padding: 0;
 }
 
 body {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial,
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-.app {
-  width: min(760px, 100%);
-  margin: 0 auto;
-  padding: clamp(14px, 3vw, 26px);
-}
-
-.top {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  color: var(--cor-texto);
+  background-color: var(--cor-fundo);
+  min-height: 100vh;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.kicker {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--brand);
-}
-
-h1 {
-  margin: 4px 0 0;
-  font-size: clamp(22px, 4.6vw, 30px);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-
-.subtitle {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.btn {
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--ink);
-  border-radius: 10px;
-  padding: 9px 13px;
-  font-size: 13px;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.btn:hover {
-  border-color: var(--brand);
-}
-
-.btn-primary {
-  background: var(--brand);
-  border-color: var(--brand);
-  color: var(--brand-ink);
-}
-
-.btn.full {
-  width: 100%;
-  margin-top: 16px;
-}
-
-.hud {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.pill {
-  display: inline-flex;
-  gap: 4px;
+  justify-content: center;
   align-items: center;
-  border-radius: 999px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  padding: 6px 11px;
-  font-size: 12px;
+  padding: 12px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Cenário da cidade no fundo com prédios menores que o central */
+.cenario-cidade {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 2%;
+}
+
+.predio-decorativo {
+  background: var(--cor-predio-decorativo);
+  border-top: 3px solid var(--cor-predio-borda-dec);
+  border-left: 2px solid var(--cor-predio-borda-dec);
+  border-right: 2px solid var(--cor-predio-borda-dec);
+  position: relative;
+  /* Janelinhas acesas desenhadas com gradiente */
+  background-image: radial-gradient(rgba(253, 224, 71, 0.35) 2px, transparent 2px);
+  background-size: 18px 24px;
+  background-position: 6px 10px;
+}
+
+.p1 { width: 11%; height: 32vh; }
+.p2 { width: 13%; height: 48vh; }
+.p3 { width: 10%; height: 26vh; }
+.p4 { width: 10%; height: 30vh; }
+.p5 { width: 14%; height: 45vh; }
+.p6 { width: 11%; height: 28vh; }
+
+.container-principal {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 550px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Cabeçalho */
+.cabecalho {
+  background: var(--cor-cartao);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  padding: 8px 14px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.titulo-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.titulo-area h1 {
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.etiqueta-fase {
+  background: var(--cor-destaque);
+  color: #05070c;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 99px;
+}
+
+.placar-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.caixa-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.rotulo {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--cor-texto-suave);
   font-weight: 700;
-  color: var(--muted);
+}
+
+.caixa-info strong {
+  font-size: 1.05rem;
   font-variant-numeric: tabular-nums;
 }
 
-.pill strong {
-  color: var(--ink);
+/* Área central */
+.area-jogo {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  align-items: flex-end;
 }
 
-.board {
+/* O Prédio Gigante Central */
+.predio-principal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.telhado-predio {
+  width: 82%;
+  height: 14px;
+  background: #1e293b;
+  border: 2px solid var(--cor-predio-borda);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
   position: relative;
-  height: min(58vh, 420px);
-  min-height: 300px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
+  display: flex;
+  justify-content: center;
 }
 
-.start-hint {
+.antena {
+  width: 4px;
+  height: 22px;
+  background: #ef4444;
   position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 600;
+  top: -22px;
+  border-radius: 2px;
 }
 
-.target {
-  position: absolute;
-  width: 64px;
-  height: 64px;
-  border: 0;
+.antena::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: #ef4444;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, #ffffff 0 18%, var(--accent) 19% 40%, #ffffff 41% 52%, var(--brand) 53% 100%);
-  box-shadow: 0 6px 16px rgb(37 99 235 / 0.35);
-  cursor: pointer;
-  animation: pop 0.18s ease;
+  position: absolute;
+  top: -4px;
+  left: -2px;
+  box-shadow: 0 0 8px #ef4444;
 }
 
-.target:active {
-  transform: scale(0.94);
+.moldura-predio {
+  position: relative;
+  background: var(--cor-predio-principal);
+  border: 3px solid var(--cor-predio-borda);
+  border-top: 5px dashed #ef4444; /* Limite do topo do prédio */
+  border-radius: 8px;
+  box-shadow: var(--sombra-neon);
+  overflow: hidden;
 }
 
-@keyframes pop {
-  from {
-    transform: scale(0.6);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
+canvas {
+  display: block;
 }
 
-.bottom {
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: 12px;
-  text-align: center;
-}
-
-code {
-  background: var(--panel-2);
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  padding: 1px 5px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 11px;
-}
-
-.overlay {
-  position: fixed;
+/* Tela inicial dentro do prédio principal com botão JOGAR e Recorde */
+.sobreposicao {
+  position: absolute;
   inset: 0;
-  z-index: 50;
-  display: grid;
-  place-items: center;
-  padding: 18px;
-  background: rgb(2 6 23 / 0.55);
-  backdrop-filter: blur(6px);
+  background: rgba(5, 7, 12, 0.92);
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 20px 16px;
+  gap: 16px;
 }
 
-.overlay[hidden] {
+.sobreposicao.oculto {
   display: none;
 }
 
-.modal {
-  width: min(360px, 100%);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 26px;
-  text-align: center;
-  box-shadow: 0 30px 80px rgb(0 0 0 / 0.35);
+.sobreposicao h2 {
+  font-size: 1.8rem;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: #38bdf8;
 }
 
-.modal-icon {
-  font-size: 40px;
+.subtitulo-inicio {
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: #cbd5e1;
 }
 
-.modal h2 {
-  margin: 8px 0 0;
-  font-size: 22px;
+.btn-jogar-centro {
+  background: #22c55e;
+  color: #052e16;
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  padding: 14px 32px;
+  width: 90%;
+  border-radius: 12px;
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.45);
 }
 
-.modal p {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
+.btn-jogar-centro:hover {
+  background: #4ade80;
 }
 
-@media (min-width: 700px) {
-  html.is-fullscreen .app,
-  html.is-standalone .app {
-    width: min(1000px, 100%);
-  }
+.caixa-recorde-inicial {
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid #334155;
+  padding: 10px 18px;
+  border-radius: 10px;
+  width: 90%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 
-  html.is-fullscreen .board,
-  html.is-standalone .board {
-    height: min(68vh, 560px);
-  }
+.rotulo-recorde {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #94a3b8;
+  letter-spacing: 1px;
+}
+
+.valor-recorde {
+  font-size: 1.35rem;
+  color: #fde047;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Painel lateral */
+.painel-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-width: 150px;
+}
+
+.cartao-info,
+.cartao-dica {
+  background: var(--cor-cartao);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  padding: 10px 12px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.destaque-habito {
+  font-size: 0.98rem;
+  line-height: 1.2;
+}
+
+.tag-habito {
+  display: inline-block;
+  width: fit-content;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.tag-habito.positivo {
+  background: var(--cor-positivo-fundo);
+  color: var(--cor-positivo);
+}
+
+.tag-habito.distracao {
+  background: var(--cor-distracao-fundo);
+  color: var(--cor-distracao);
+}
+
+#tela-proximo {
+  background: var(--cor-predio-principal);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 8px;
+  align-self: center;
+}
+
+.cartao-dica p {
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+/* Botões com no mínimo 44x44 pixels */
+button {
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  font-weight: 700;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  transition: transform 0.1s ease, background-color 0.2s ease;
+  touch-action: manipulation;
+}
+
+button:active {
+  transform: scale(0.95);
+}
+
+.btn-icone {
+  background: transparent;
+  font-size: 1.25rem;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.controles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.btn-controle {
+  background: var(--cor-cartao);
+  color: var(--cor-texto);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  font-size: 1.3rem;
+  height: 52px;
+}
+
+.btn-controle:hover {
+  background: var(--cor-destaque);
+  color: #05070c;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    transition-duration: 0.001ms !important;
+  button {
+    transition: none;
+  }
+  button:active {
+    transform: none;
+  }
+}
+
+@media (max-width: 440px) {
+  .area-jogo {
+    flex-direction: column;
+    align-items: center;
+  }
+  .painel-lateral {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .cartao-info {
+    flex: 1;
+  }
+  .cartao-dica {
+    width: 100%;
+    flex: none;
   }
 }
